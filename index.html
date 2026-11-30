@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Registro do Paciente - VITAI</title>
+  <title>Automação VITAI · CPAM</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg-color: #f4f8fc;
@@ -357,15 +358,91 @@
         grid-column: span 12;
       }
     }
+
+    #appContainer{display:none}
+    .auth-screen{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#e7f1ea,#f3f6f4 55%,#e6ece9);overflow:auto}
+    .auth-card{width:min(980px,100%);display:grid;grid-template-columns: .9fr 1.1fr;background:#fff;border:1px solid #dbe5dd;border-radius:24px;overflow:hidden;box-shadow:0 24px 70px rgba(19,60,43,.15)}
+    .auth-brand{background:#173f32;color:#fff;padding:42px;display:flex;flex-direction:column;justify-content:space-between;min-height:570px}
+    .auth-brand .eyebrow{font-size:11px;letter-spacing:2px;font-weight:800;color:#b9d7c5}
+    .auth-brand h1{font-size:32px;line-height:1.12;font-weight:800;margin:16px 0}
+    .auth-brand p{color:#d8e7dc;line-height:1.6;font-size:14px}
+    .auth-content{padding:42px;display:flex;flex-direction:column;justify-content:center}
+    .auth-tabs{display:flex;gap:8px;background:#f1f5f2;padding:5px;border-radius:12px;margin:18px 0 24px}
+    .auth-tabs button{flex:1;border:0;border-radius:9px;padding:11px;background:transparent;color:#52645a;font-weight:700;cursor:pointer}
+    .auth-tabs button.active{background:#fff;color:#14532d;box-shadow:0 1px 5px #00000012}
+    .auth-form{display:grid;gap:13px}
+    .auth-form label{font-size:12px;font-weight:700;color:#33443a}
+    .auth-form input{height:46px;border:1px solid #cbd5ce;border-radius:10px;padding:0 13px;width:100%;margin-top:6px}
+    .auth-primary{height:48px;border:0;border-radius:11px;background:#18543b;color:#fff;font-weight:800;cursor:pointer;margin-top:6px}
+    .auth-primary:disabled{opacity:.6;cursor:wait}
+    .auth-note{font-size:12px;line-height:1.5;color:#64746a;margin-top:16px}
+    .auth-message{padding:12px 14px;border-radius:10px;background:#eff6f0;color:#24583b;font-size:13px;line-height:1.5;margin:12px 0}
+    .auth-message.error{background:#fff1f0;color:#a12b25}
+    .account-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #d8e2da;border-radius:14px;padding:12px 16px;margin-bottom:2px}
+    .account-bar strong{color:#174a35}
+    .account-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .account-actions button{border:1px solid #b9c9bd;background:#fff;border-radius:9px;padding:8px 12px;font-size:12px;font-weight:700;color:#244c37;cursor:pointer}
+    #adminPanel{display:none;background:#fff;border:1px solid #d5e1d8;border-radius:16px;padding:20px;margin-bottom:4px}
+    #adminPanel h2{font-size:18px;color:#174a35;margin-bottom:5px}
+    .admin-row{display:grid;grid-template-columns:1.3fr 1fr .8fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #e7eee9;font-size:13px}
+    .admin-row button{border:0;border-radius:8px;padding:8px 11px;background:#18543b;color:#fff;font-weight:700;cursor:pointer}
+    .admin-row button.block{background:#9b3535}
+    @media(max-width:760px){.auth-card{grid-template-columns:1fr}.auth-brand{min-height:auto;padding:26px}.auth-brand h1{font-size:25px}.auth-content{padding:26px}.admin-row{grid-template-columns:1fr 1fr}.admin-row button{grid-column:span 1}}
   </style>
 </head>
 <body>
 
+
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div><div class="eyebrow">CPAM · ASSISTÊNCIA ESPECIALIZADA</div><h1>Automação<br>VITAI / TIMED</h1><p>Acesso individual e seguro para consulta e preenchimento de dados do paciente.</p></div>
+        <p style="font-size:12px;color:#bdd3c4">Cada funcionário utiliza sua própria conta e suas próprias credenciais VITAI.</p>
+      </div>
+      <div class="auth-content">
+        <div style="font-size:11px;font-weight:800;letter-spacing:1.4px;color:#39805b">ÁREA RESTRITA</div>
+        <h2 style="font-size:25px;color:#1d3528;margin-top:7px">Acesse sua conta</h2>
+        <div class="auth-tabs">
+          <button id="tabLogin" class="active" type="button">Entrar</button>
+          <button id="tabSignup" type="button">Criar cadastro</button>
+        </div>
+        <div id="authMessage" class="auth-message" hidden></div>
+        <form id="loginForm" class="auth-form">
+          <label>E-mail<input id="loginEmail" type="email" autocomplete="username" required placeholder="seu.email@cpam.pb.gov.br"></label>
+          <label>Senha<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Sua senha de acesso"></label>
+          <button class="auth-primary" type="submit">Entrar no sistema</button>
+        </form>
+        <form id="signupForm" class="auth-form" hidden>
+          <label>E-mail<input id="signupEmail" type="email" autocomplete="email" required placeholder="seu.email@cpam.pb.gov.br"></label>
+          <label>Nome completo<input id="signupName" type="text" autocomplete="name" required maxlength="120" placeholder="Seu nome"></label>
+          <label>Nome de usuário<input id="signupUsername" type="text" autocomplete="username" required minlength="3" maxlength="40" pattern="[A-Za-z0-9._-]+" placeholder="usuario.sobrenome"></label>
+          <label>Senha de acesso ao site<input id="signupPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Mínimo de 8 caracteres"></label>
+          <button class="auth-primary" type="submit">Solicitar acesso</button>
+        </form>
+        <p class="auth-note">Novos cadastros ficam pendentes até aprovação do administrador. A senha desta conta é independente da senha do VITAI/TIMED.</p>
+      </div>
+    </div>
+  </section>
+
+  <div id="adminPanel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div><h2>Administração de acessos</h2><p style="font-size:12px;color:#64746a">Aprove, bloqueie ou reative os cadastros dos funcionários.</p></div>
+      <button id="closeAdmin" type="button" class="btn-verify">Fechar</button>
+    </div>
+    <div id="adminUsers" style="margin-top:12px">Carregando usuários...</div>
+  </div>
+
   <!-- Checkbox invisível para acionar o Modal -->
   <input type="checkbox" id="modal-toggle">
 
-  <div class="container">
+  <div class="container" id="appContainer">
     
+
+    <div class="account-bar">
+      <div><div style="font-size:10px;letter-spacing:1px;color:#718276;font-weight:800">SESSÃO AUTENTICADA</div><strong id="accountName">Usuário</strong><div id="accountEmail" style="font-size:11px;color:#64746a"></div></div>
+      <div class="account-actions"><button id="adminButton" type="button" hidden>Gerenciar acessos</button><button id="logoutButton" type="button">Sair</button></div>
+    </div>
+
     <!-- O formulário agora inicia diretamente no bloco da Integração VITAI -->
     <div class="integration-card">
       <div class="integration-header">
@@ -379,17 +456,17 @@
       </div>
 
       <div class="status-indicator">
-        <span class="status-dot"></span>
-        CONECTADO
+        <span class="status-dot" id="vitaiDot"></span>
+        <span id="vitaiStatus">VERIFICANDO CONEXÃO...</span>
       </div>
 
-      <button type="button" class="btn-verify">Verificar conexão</button>
+      <button type="button" class="btn-verify" id="verifyVitai">Verificar conexão</button>
 
       <div class="search-block">
         <label for="search-be">Número da BE VITAI do paciente</label>
         <div class="search-row">
-          <input type="text" id="search-be" placeholder="Digite o número d" style="max-width: 220px;">
-          <button type="button" class="btn-search">Buscar e preencher</button>
+          <input type="text" id="search-be" placeholder="Digite o número da BE" style="max-width: 220px;">
+          <button type="button" class="btn-search" id="searchVitai">Buscar e preencher</button>
         </div>
       </div>
     </div>
@@ -491,12 +568,198 @@
 
       <div class="modal-actions">
         <label for="modal-toggle" class="btn-cancel">Cancelar</label>
-        <button type="button" class="btn-save-access">
+        <button type="button" class="btn-save-access" id="saveVitaiAccess">
           🛡️ Salvar e validar acesso
         </button>
       </div>
     </div>
   </div>
 
+
+<script>
+(() => {
+  const SUPABASE_URL = "https://uazilxyspnycvntxcxzu.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_gfCUsl8E1eDT4eJSG6qghg_Q0juc4uP";
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+  const $ = (id) => document.getElementById(id);
+  let currentUser = null, currentProfile = null;
+  const message = (text, error = false) => {
+    $("authMessage").textContent = text;
+    $("authMessage").classList.toggle("error", error);
+    $("authMessage").hidden = false;
+  };
+  const hideMessage = () => { $("authMessage").hidden = true; };
+  const setTab = (tab) => {
+    const signup = tab === "signup";
+    $("loginForm").hidden = signup; $("signupForm").hidden = !signup;
+    $("tabLogin").classList.toggle("active", !signup); $("tabSignup").classList.toggle("active", signup);
+    hideMessage();
+  };
+  $("tabLogin").addEventListener("click", () => setTab("login"));
+  $("tabSignup").addEventListener("click", () => setTab("signup"));
+
+  async function getProfile(userId) {
+    const { data, error } = await client.from("vitai_app_users")
+      .select("user_id,email,full_name,username,status,is_admin")
+      .eq("user_id", userId).maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+  function showPending(profile) {
+    $("appContainer").style.display = "none";
+    $("adminPanel").style.display = "none";
+    $("authScreen").style.display = "flex";
+    $("loginForm").hidden = true; $("signupForm").hidden = true;
+    $("tabLogin").parentElement.hidden = true;
+    $("authMessage").hidden = false;
+    if (profile.status === "blocked") {
+      message("Seu acesso está bloqueado. Procure o administrador do sistema.", true);
+    } else {
+      message("Cadastro recebido! Seu acesso está aguardando aprovação do administrador. Você poderá entrar assim que sua conta for liberada.");
+    }
+    $("authMessage").insertAdjacentHTML("afterend", '<button id="pendingLogout" class="auth-primary" type="button">Sair da conta</button>');
+    $("pendingLogout").onclick = async () => { await client.auth.signOut(); location.reload(); };
+  }
+  async function openApp(user, profile) {
+    currentUser = user; currentProfile = profile;
+    $("authScreen").style.display = "none";
+    $("tabLogin").parentElement.hidden = false;
+    $("appContainer").style.display = "flex";
+    $("accountName").textContent = profile.full_name || user.email;
+    $("accountEmail").textContent = user.email;
+    $("adminButton").hidden = !profile.is_admin;
+    await checkVitaiStatus();
+  }
+  async function handleSession(session) {
+    if (!session?.user) {
+      $("authScreen").style.display = "flex"; $("appContainer").style.display = "none";
+      $("adminPanel").style.display = "none";
+      $("tabLogin").parentElement.hidden = false;
+      return;
+    }
+    try {
+      const profile = await getProfile(session.user.id);
+      if (!profile) { await client.auth.signOut(); message("Não foi possível localizar seu cadastro. Entre em contato com o administrador.", true); return; }
+      if (profile.status !== "active") { showPending(profile); return; }
+      await openApp(session.user, profile);
+    } catch (e) { message("Erro ao validar seu acesso: " + (e.message || "tente novamente."), true); }
+  }
+
+  $("loginForm").addEventListener("submit", async (event) => {
+    event.preventDefault(); hideMessage();
+    const button = $("loginForm").querySelector("button[type=submit"); button.disabled = true; button.textContent = "Validando...";
+    const { data, error } = await client.auth.signInWithPassword({ email: $("loginEmail").value.trim(), password: $("loginPassword").value });
+    button.disabled = false; button.textContent = "Entrar no sistema";
+    if (error) { message("Não foi possível entrar. Confira e-mail e senha.", true); return; }
+    await handleSession(data.session);
+  });
+  $("signupForm").addEventListener("submit", async (event) => {
+    event.preventDefault(); hideMessage();
+    const button = $("signupForm").querySelector("button[type=submit"); button.disabled = true; button.textContent = "Enviando cadastro...";
+    const email = $("signupEmail").value.trim().toLowerCase();
+    const full_name = $("signupName").value.trim();
+    const username = $("signupUsername").value.trim().toLowerCase();
+    const password = $("signupPassword").value;
+    const { data, error } = await client.auth.signUp({ email, password, options: { data: { full_name, username } } });
+    button.disabled = false; button.textContent = "Solicitar acesso";
+    if (error) { message(error.message.includes("vitai_app_users_username_lower_uidx") ? "Este nome de usuário já está em uso." : error.message, true); return; }
+    if (data.session) {
+      await handleSession(data.session);
+    } else {
+      message("Cadastro iniciado. Se a confirmação de e-mail estiver habilitada, confirme sua caixa de entrada; depois, seu pedido seguirá para aprovação administrativa.");
+      setTab("login");
+    }
+  });
+
+  async function invokeVitai(action, body = {}) {
+    const { data: { session } } = await client.auth.getSession();
+    if (!session?.access_token) throw new Error("Sua sessão expirou. Entre novamente.");
+    const response = await fetch(SUPABASE_URL + "/functions/v1/vitai-direct/" + action, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + session.access_token },
+      body: JSON.stringify(body)
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "Falha na integração VITAI.");
+    return result;
+  }
+  async function checkVitaiStatus() {
+    $("vitaiStatus").textContent = "VERIFICANDO CONEXÃO...";
+    $("vitaiDot").style.background = "#d97706";
+    try {
+      const result = await invokeVitai("status");
+      if (result.connected) {
+        $("vitaiStatus").textContent = "CONECTADO · LOGIN AUTOMÁTICO";
+        $("vitaiDot").style.background = "#00aa5b";
+      } else {
+        $("vitaiStatus").textContent = "ACESSO VITAI NÃO CONFIGURADO";
+        $("vitaiDot").style.background = "#d97706";
+      }
+    } catch (e) {
+      $("vitaiStatus").textContent = "NÃO FOI POSSÍVEL CONECTAR";
+      $("vitaiDot").style.background = "#dc2626";
+    }
+  }
+  $("verifyVitai").addEventListener("click", checkVitaiStatus);
+  $("saveVitaiAccess").addEventListener("click", async () => {
+    const usuario = $("vitai-user").value.trim(), senha = $("vitai-pass").value;
+    if (!usuario || !senha) { alert("Informe seu usuário e senha do VITAI/TIMED."); return; }
+    const button = $("saveVitaiAccess"); button.disabled = true; button.textContent = "Validando acesso...";
+    try {
+      await invokeVitai("configure", { usuario, senha });
+      $("vitai-user").value = ""; $("vitai-pass").value = "";
+      $("modal-toggle").checked = false;
+      await checkVitaiStatus();
+      alert("Acesso VITAI validado e salvo com criptografia.");
+    } catch (e) { alert(e.message); }
+    finally { button.disabled = false; button.innerHTML = "🛡️ Salvar e validar acesso"; }
+  });
+  $("searchVitai").addEventListener("click", async () => {
+    const be = $("search-be").value.trim();
+    if (!be) { alert("Informe o número da BE VITAI."); return; }
+    const button = $("searchVitai"); button.disabled = true; button.textContent = "Consultando...";
+    try {
+      const result = await invokeVitai("search", { be });
+      const p = result.paciente || {};
+      const put = (id, value) => { if (value !== undefined && value !== null && value !== "") $(id).value = value; };
+      put("nome", p.nome); put("cpf", p.cpf); put("cns", p.cns); put("mae", p.mae);
+      put("nascimento", p.nascimento);
+      const phone = (p.telefones || []).map(t => (t.ddd ? "(" + t.ddd + ") " : "") + t.numero).join(" / ");
+      put("telefone", phone);
+      put("cep", p.endereco?.cep); put("rua", p.endereco?.logradouro); put("numero", p.endereco?.numero);
+      alert("Paciente localizado no VITAI. Confira os dados preenchidos.");
+    } catch (e) { alert(e.message); }
+    finally { button.disabled = false; button.textContent = "Buscar e preencher"; }
+  });
+
+  async function loadAdminUsers() {
+    $("adminUsers").textContent = "Carregando usuários...";
+    const { data, error } = await client.functions.invoke("vitai-app-admin", { body: { action: "list" } });
+    if (error || !data?.users) { $("adminUsers").textContent = data?.error || error?.message || "Falha ao carregar usuários."; return; }
+    if (!data.users.length) { $("adminUsers").textContent = "Nenhum cadastro encontrado."; return; }
+    $("adminUsers").innerHTML = data.users.map(u => {
+      const status = u.status === "pending" ? "Pendente" : u.status === "active" ? "Ativo" : "Bloqueado";
+      const action = u.status === "active" ? "Bloquear" : "Aprovar / liberar";
+      const next = u.status === "active" ? "blocked" : "active";
+      return '<div class="admin-row"><div><strong>' + escapeHtml(u.full_name) + '</strong><div style="color:#718276">' + escapeHtml(u.email) + '</div></div><div>@' + escapeHtml(u.username) + '</div><div>' + status + (u.is_admin ? ' · Admin' : '') + '</div><button class="' + (next === "blocked" ? "block" : "") + '" data-user="' + u.user_id + '" data-status="' + next + '">' + action + '</button></div>';
+    }).join("");
+    $("adminUsers").querySelectorAll("button[data-user]").forEach(btn => btn.addEventListener("click", async () => {
+      if (!confirm(btn.dataset.status === "active" ? "Liberar o acesso deste funcionário?" : "Bloquear o acesso deste funcionário?")) return;
+      btn.disabled = true;
+      const { data, error } = await client.functions.invoke("vitai-app-admin", { body: { action: "update", userId: btn.dataset.user, status: btn.dataset.status } });
+      if (error || data?.error) alert(data?.error || error.message);
+      await loadAdminUsers();
+    }));
+  }
+  function escapeHtml(value) { return String(value || "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c])); }
+  $("adminButton").addEventListener("click", async () => { $("adminPanel").style.display = "block"; await loadAdminUsers(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+  $("closeAdmin").addEventListener("click", () => $("adminPanel").style.display = "none");
+  $("logoutButton").addEventListener("click", async () => { await client.auth.signOut(); location.reload(); });
+  client.auth.onAuthStateChange((_event, session) => { if (_event === "SIGNED_OUT") { $("appContainer").style.display = "none"; $("authScreen").style.display = "flex"; } });
+  client.auth.getSession().then(({ data }) => handleSession(data.session));
+})();
+</script>
 </body>
 </html>
