@@ -851,7 +851,7 @@
     const button = $("sendRecoveryButton"); button.disabled = true; button.textContent = "Enviando...";
     try {
       const email = $("recoveryEmail").value.trim().toLowerCase();
-      const redirectTo = window.location.origin + window.location.pathname + "?redefinir-senha=1";
+      const redirectTo = "https://automacao-vitai-same.vercel.app/?redefinir-senha=1";
       const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo });
       if (error) throw error;
       message("Se existir uma conta vinculada a esse e-mail, você receberá uma mensagem com o link para redefinir sua senha. Verifique também o spam.");
