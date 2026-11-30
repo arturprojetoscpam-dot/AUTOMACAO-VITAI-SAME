@@ -509,7 +509,53 @@
       .auth-note{margin-top:8px}
       .auth-form{gap:8px}
     }
-  </style>
+  
+    /* Ajustes responsivos da tela de acesso */
+    .auth-screen{padding:clamp(12px,3vw,28px);align-items:center}
+    .auth-card{width:min(540px,100%);max-height:calc(100dvh - 2 * clamp(12px,3vw,28px));border-radius:clamp(14px,2.2vw,22px)}
+    .auth-brand{padding:clamp(18px,3.2vw,30px) clamp(18px,4vw,36px);gap:4px}
+    .auth-brand h1{white-space:nowrap;overflow:visible;font-size:clamp(1.45rem,4.2vw,2.45rem);line-height:1.12;letter-spacing:-.045em;margin:8px 0 10px}
+    .auth-brand p{font-size:clamp(.82rem,1.2vw,.98rem);line-height:1.45;margin:0;max-width:100%}
+    .auth-brand .eyebrow{font-size:clamp(.68rem,1vw,.82rem);letter-spacing:clamp(1px,.18vw,2px)}
+    .auth-content{padding:clamp(20px,3.5vw,32px);gap:2px}
+    .auth-content h2{margin:4px 0 16px!important}
+    .auth-form{gap:clamp(12px,1.8vw,16px)}
+    .auth-form label{display:block;min-width:0;line-height:1.35}
+    .auth-form input{box-sizing:border-box;max-width:100%}
+    .auth-primary{width:100%;min-width:0}
+    .auth-mode-link{display:block;align-self:center;max-width:100%;white-space:normal;text-align:center;line-height:1.4;margin:10px auto 4px;padding:5px 8px}
+    .auth-note{margin:10px 0 0;line-height:1.45}
+    .auth-message{overflow-wrap:anywhere}
+    @media(max-width:480px){
+      .auth-screen{padding:10px;align-items:center}
+      .auth-card{width:100%;max-height:calc(100dvh - 20px);border-radius:16px}
+      .auth-brand{padding:18px 16px}
+      .auth-brand h1{font-size:clamp(1.3rem,6.1vw,1.8rem);white-space:nowrap;margin:7px 0}
+      .auth-brand p{font-size:.82rem}
+      .auth-content{padding:20px 18px}
+      .auth-content h2{font-size:1.55rem!important;margin-bottom:12px!important}
+      .auth-form{gap:12px}
+      .auth-form input,.auth-primary{height:50px;min-height:50px}
+      .auth-mode-link{font-size:.86rem;margin:8px auto 3px}
+      .auth-note{font-size:.78rem;line-height:1.4}
+    }
+    @media(max-width:360px){
+      .auth-brand h1{font-size:1.22rem;letter-spacing:-.055em}
+      .auth-brand .eyebrow{font-size:.64rem;letter-spacing:.8px}
+      .auth-content{padding:16px 14px}
+      .auth-note{font-size:.74rem}
+    }
+    @media(max-height:700px) and (min-width:481px){
+      .auth-screen{align-items:flex-start}
+      .auth-brand{padding:16px 28px}
+      .auth-content{padding:18px 28px}
+      .auth-brand h1{margin:4px 0 7px}
+      .auth-brand p{font-size:.84rem}
+      .auth-form{gap:10px}
+      .auth-form input,.auth-primary{height:48px;min-height:48px}
+      .auth-note{margin-top:7px}
+    }
+</style>
 </head>
 <body>
 
