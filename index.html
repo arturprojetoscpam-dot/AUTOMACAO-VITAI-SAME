@@ -371,6 +371,7 @@
     .auth-tabs{display:none}
     .auth-mode-link{align-self:flex-start;border:0;background:transparent;padding:0;margin:18px 0 22px;color:#286b48;font-size:13px;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
     .auth-form{display:grid;gap:clamp(10px,1.3vh,14px)}
+    [hidden]{display:none !important}
     .auth-form label{font-size:12px;font-weight:700;color:#33443a}
     .auth-form input{height:clamp(42px,5.5vh,48px);min-height:42px;border:1px solid #cbd5ce;border-radius:10px;padding:0 13px;width:100%;margin-top:6px;font-size:14px}
     .auth-primary{height:clamp(44px,5.8vh,50px);min-height:44px;border:0;border-radius:11px;background:#18543b;color:#fff;font-weight:800;cursor:pointer;margin-top:6px}
@@ -423,7 +424,6 @@
           <button id="tabLogin" class="active" type="button" tabindex="-1">Entrar</button>
           <button id="tabSignup" type="button" tabindex="-1">Criar cadastro</button>
         </div>
-        <button id="authModeLink" class="auth-mode-link" type="button">Não tem cadastro? Criar usuário</button>
         <div id="authMessage" class="auth-message" hidden></div>
         <div id="requestProfilePanel" hidden>
           <h3 style="font-size:18px;color:#1d3528;margin:10px 0">Solicitar acesso ao VITAI</h3>
@@ -446,6 +446,7 @@
           <label>Senha de acesso ao site<input id="signupPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Mínimo de 8 caracteres"></label>
           <button class="auth-primary" type="submit">Solicitar acesso</button>
         </form>
+        <button id="authModeLink" class="auth-mode-link" type="button">Não tem cadastro? Criar usuário</button>
         <p class="auth-note">Novos cadastros ficam pendentes até aprovação do administrador. A senha desta conta é independente da senha do VITAI/TIMED.</p>
       </div>
     </div>
@@ -719,7 +720,7 @@
   });
   $("signupForm").addEventListener("submit", async (event) => {
     event.preventDefault(); hideMessage();
-    const button = $("signupForm").querySelector("button[type=submit"); button.disabled = true; button.textContent = "Enviando cadastro...";
+    const button = $("signupForm").querySelector('button[type="submit"]'); button.disabled = true; button.textContent = "Enviando cadastro...";
     const email = $("signupEmail").value.trim().toLowerCase();
     const full_name = $("signupName").value.trim();
     const username = $("signupUsername").value.trim().toLowerCase();
