@@ -755,7 +755,7 @@
   });
   const $ = (id) => document.getElementById(id);
   let currentUser = null, currentProfile = null;
-  const isRecoveryRedirect = new URLSearchParams(window.location.search).get("redefinir-senha") === "1";
+  let isRecoveryRedirect = new URLSearchParams(window.location.search).get("redefinir-senha") === "1";
   function showNewPasswordForm() {
     $("loginForm").hidden = true; $("signupForm").hidden = true;
     $("recoveryRequestForm").hidden = true; $("forgotPasswordLink").hidden = true;
@@ -827,6 +827,7 @@
       $("forgotPasswordLink").hidden = false; $("authModeLink").hidden = false;
       $("tabLogin").parentElement.hidden = false; $("authContentTitle").textContent = "Sistema";
       $("newPassword").value = ""; $("confirmNewPassword").value = "";
+      isRecoveryRedirect = false;
       if (window.history?.replaceState) window.history.replaceState({}, document.title, window.location.pathname);
     } catch (error) {
       message(error.message || "Não foi possível alterar a senha. Solicite um novo link.", true);
