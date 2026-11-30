@@ -442,6 +442,39 @@
       box-shadow: 0 2px 0 #0b3d28;
     }
 
+
+    /* Destaque da identificação da BE e ação de busca */
+    .integration-card .search-block > label {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #172f24;
+    }
+    .integration-card .search-row input#search-be {
+      max-width: 260px !important;
+      height: 54px;
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: .035em;
+      color: #142f24;
+      border: 2px solid #648477;
+      background: #fff;
+    }
+    .integration-card .search-row input#search-be::placeholder {
+      font-size: .92rem;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+    .integration-card .search-row .btn-search {
+      font-size: 1.05rem;
+      font-weight: 800;
+      padding: 14px 25px;
+    }
+    @media (max-width: 560px) {
+      .integration-card .search-row { align-items: stretch; flex-wrap: wrap; }
+      .integration-card .search-row input#search-be { max-width: none !important; width: 100%; }
+      .integration-card .search-row .btn-search { width: 100%; justify-content: center; }
+    }
+
     /* Tipografia responsiva e consistente */
     html { font-size: clamp(14px, 0.35vw + 13px, 17px); }
     body, button, input, select, textarea { font-family: "Manrope", "Segoe UI", Arial, sans-serif; }
@@ -859,6 +892,12 @@
     box.className = "be-feedback" + (state === "success" ? " success" : state === "error" ? " error" : "");
     $("beSearchMessage").textContent = text;
   }
+  $("search-be").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      if (!$("searchVitai").disabled) $("searchVitai").click();
+    }
+  });
   $("searchVitai").addEventListener("click", async () => {
     const be = $("search-be").value.trim();
     if (!be) { showBeFeedback("Informe o número da BE VITAI para iniciar a consulta.", "error"); return; }
