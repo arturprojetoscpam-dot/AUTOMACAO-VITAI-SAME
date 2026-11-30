@@ -411,6 +411,37 @@
     .btn-copy-data{margin-top:10px;border:0;border-radius:10px;background:#18543b;color:#fff;padding:11px 17px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 2px 5px #0f172a1c}
     .btn-copy-data:hover{background:#12432f}
     .btn-copy-data:disabled{opacity:.65;cursor:wait}
+
+    /* Ajustes de leitura na área de integração VITAI / TIMED */
+    .integration-card .brand-btn { font-size: 1.22rem; }
+    .integration-card .action-btn-outline { font-size: 1rem; }
+    .integration-card .status-indicator { font-size: .95rem; }
+    .integration-card .btn-verify { font-size: .95rem; padding: 8px 18px; }
+    .integration-card .search-block > label { font-size: 1rem; }
+    .integration-card .search-row input { font-size: 1.08rem; }
+    .integration-card .btn-search { font-size: 1rem; }
+    .integration-card .be-feedback { font-size: .96rem; }
+    .integration-card .btn-copy-data {
+      padding: 13px 22px;
+      min-height: 48px;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: .01em;
+      background: linear-gradient(135deg, #087443, #14532d);
+      border: 1px solid #0b5a36;
+      box-shadow: 0 4px 0 #0b3d28, 0 7px 16px rgba(20,83,45,.18);
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+    .integration-card .btn-copy-data:hover {
+      background: linear-gradient(135deg, #09683e, #104426);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 #0b3d28, 0 9px 18px rgba(20,83,45,.22);
+    }
+    .integration-card .btn-copy-data:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #0b3d28;
+    }
+
     /* Tipografia responsiva e consistente */
     html { font-size: clamp(14px, 0.35vw + 13px, 17px); }
     body, button, input, select, textarea { font-family: "Manrope", "Segoe UI", Arial, sans-serif; }
@@ -533,7 +564,7 @@
           <span class="be-spinner" aria-hidden="true"></span>
           <span id="beSearchMessage"></span>
         </div>
-        <button type="button" id="copyPatientData" class="btn-copy-data" hidden>Copiar os dados (JSON)</button>
+        <button type="button" id="copyPatientData" class="btn-copy-data" hidden>Copiar os Dados</button>
       </div>
     </div>
 
@@ -881,7 +912,7 @@
         consultas: []
       };
       lastPatientExport = JSON.stringify(exportData, null, 2);
-      showBeFeedback("Paciente localizado! Os dados foram preenchidos. Você já pode copiar o resultado em JSON.", "success");
+      showBeFeedback("Paciente localizado! Os dados foram preenchidos. Você já pode copiar e colar no SAME LAUDOS.", "success");
       $("copyPatientData").hidden = false;
     } catch (e) {
       showBeFeedback(e.message || "Não foi possível concluir a consulta da BE.", "error");
@@ -896,13 +927,13 @@
     try {
       await navigator.clipboard.writeText(lastPatientExport);
       button.textContent = "Dados copiados!";
-      setTimeout(() => { button.textContent = "Copiar os dados (JSON)"; }, 1800);
+      setTimeout(() => { button.textContent = "Copiar os Dados"; }, 1800);
     } catch {
       const area = document.createElement("textarea");
       area.value = lastPatientExport; area.style.position = "fixed"; area.style.opacity = "0";
       document.body.appendChild(area); area.select();
       const copied = document.execCommand("copy"); area.remove();
-      showBeFeedback(copied ? "JSON copiado para a área de transferência." : "Não foi possível copiar automaticamente neste navegador.", copied ? "success" : "error");
+      showBeFeedback(copied ? "Dados copiados para a área de transferência." : "Não foi possível copiar automaticamente neste navegador.", copied ? "success" : "error");
     }
   });
 
