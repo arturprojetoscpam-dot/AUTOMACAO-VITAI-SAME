@@ -1054,12 +1054,13 @@
   });
   $("searchVitai").addEventListener("click", async () => {
     const be = $("search-be").value.trim();
+    // Limpa os dados da consulta anterior, preservando o número da BE informado.
+    document.querySelector(".form-grid").reset();
+    $("copyPatientData").hidden = true;
+    lastPatientExport = null;
     if (!be) { showBeFeedback("Informe o número da BE VITAI para iniciar a consulta.", "error"); return; }
     const button = $("searchVitai");
     button.disabled = true; button.textContent = "Consultando...";
-    $("copyPatientData").hidden = true;
-    lastPatientExport = null;
-    $("prontuario").value = "";
     showBeFeedback("Conectando ao VITAI e localizando a BE informada...");
     const progressMessages = [
       "Consultando o cadastro do paciente...",
