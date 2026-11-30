@@ -360,22 +360,22 @@
     }
 
     #appContainer{display:none}
-    .auth-screen{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#e7f1ea,#f3f6f4 55%,#e6ece9);overflow:auto}
-    .auth-card{width:min(980px,100%);display:grid;grid-template-columns: .9fr 1.1fr;background:#fff;border:1px solid #dbe5dd;border-radius:24px;overflow:hidden;box-shadow:0 24px 70px rgba(19,60,43,.15)}
-    .auth-brand{background:#173f32;color:#fff;padding:42px;display:flex;flex-direction:column;justify-content:space-between;min-height:570px}
-    .auth-brand .eyebrow{font-size:11px;letter-spacing:2px;font-weight:800;color:#b9d7c5}
-    .auth-brand h1{font-size:32px;line-height:1.12;font-weight:800;margin:16px 0}
-    .auth-brand p{color:#d8e7dc;line-height:1.6;font-size:14px}
-    .auth-content{padding:42px;display:flex;flex-direction:column;justify-content:center}
-    .auth-tabs{display:flex;gap:8px;background:#f1f5f2;padding:5px;border-radius:12px;margin:18px 0 24px}
-    .auth-tabs button{flex:1;border:0;border-radius:9px;padding:11px;background:transparent;color:#52645a;font-weight:700;cursor:pointer}
-    .auth-tabs button.active{background:#fff;color:#14532d;box-shadow:0 1px 5px #00000012}
-    .auth-form{display:grid;gap:13px}
+    .auth-screen{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:clamp(10px,2.5vw,28px);background:linear-gradient(135deg,#e7f1ea,#f3f6f4 55%,#e6ece9);overflow:auto;overscroll-behavior:contain}
+    .auth-card{width:min( min(1040px,100%), calc(100vw - 2 * clamp(10px,2.5vw,28px)));max-height:calc(100vh - 2 * clamp(10px,2.5vw,28px));max-height:calc(100dvh - 2 * clamp(10px,2.5vw,28px));display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);background:#fff;border:1px solid #dbe5dd;border-radius:clamp(14px,2vw,24px);overflow:hidden;box-shadow:0 24px 70px rgba(19,60,43,.15)}
+    .auth-brand{background:#173f32;color:#fff;padding:clamp(22px,4vw,48px);display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:0;overflow:auto}
+    .auth-brand .eyebrow{font-size:clamp(9px,.8vw,11px);letter-spacing:2px;font-weight:800;color:#b9d7c5}
+    .auth-brand h1{font-size:clamp(24px,3vw,36px);line-height:1.12;font-weight:800;margin:clamp(10px,1.5vw,18px) 0}
+    .auth-brand p{color:#d8e7dc;line-height:1.6;font-size:clamp(12px,1vw,14px)}
+    .auth-content{padding:clamp(22px,4vw,48px);display:flex;flex-direction:column;justify-content:center;overflow-y:auto;min-width:0}
+    .auth-content h2{font-size:clamp(21px,2.2vw,28px)!important}
+    .auth-tabs{display:none}
+    .auth-mode-link{align-self:flex-start;border:0;background:transparent;padding:0;margin:18px 0 22px;color:#286b48;font-size:13px;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+    .auth-form{display:grid;gap:clamp(10px,1.3vh,14px)}
     .auth-form label{font-size:12px;font-weight:700;color:#33443a}
-    .auth-form input{height:46px;border:1px solid #cbd5ce;border-radius:10px;padding:0 13px;width:100%;margin-top:6px}
-    .auth-primary{height:48px;border:0;border-radius:11px;background:#18543b;color:#fff;font-weight:800;cursor:pointer;margin-top:6px}
+    .auth-form input{height:clamp(42px,5.5vh,48px);min-height:42px;border:1px solid #cbd5ce;border-radius:10px;padding:0 13px;width:100%;margin-top:6px;font-size:14px}
+    .auth-primary{height:clamp(44px,5.8vh,50px);min-height:44px;border:0;border-radius:11px;background:#18543b;color:#fff;font-weight:800;cursor:pointer;margin-top:6px}
     .auth-primary:disabled{opacity:.6;cursor:wait}
-    .auth-note{font-size:12px;line-height:1.5;color:#64746a;margin-top:16px}
+    .auth-note{font-size:12px;line-height:1.5;color:#64746a;margin-top:clamp(10px,1.8vh,18px)}
     .auth-message{padding:12px 14px;border-radius:10px;background:#eff6f0;color:#24583b;font-size:13px;line-height:1.5;margin:12px 0}
     .auth-message.error{background:#fff1f0;color:#a12b25}
     .account-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #d8e2da;border-radius:14px;padding:12px 16px;margin-bottom:2px}
@@ -387,7 +387,24 @@
     .admin-row{display:grid;grid-template-columns:1.3fr 1fr .8fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #e7eee9;font-size:13px}
     .admin-row button{border:0;border-radius:8px;padding:8px 11px;background:#18543b;color:#fff;font-weight:700;cursor:pointer}
     .admin-row button.block{background:#9b3535}
-    @media(max-width:760px){.auth-card{grid-template-columns:1fr}.auth-brand{min-height:auto;padding:26px}.auth-brand h1{font-size:25px}.auth-content{padding:26px}.admin-row{grid-template-columns:1fr 1fr}.admin-row button{grid-column:span 1}}
+    @media(max-width:760px){
+      .auth-screen{align-items:flex-start;padding:12px}
+      .auth-card{width:100%;max-height:none;min-height:min(620px,calc(100dvh - 24px));grid-template-columns:1fr}
+      .auth-brand{padding:clamp(18px,5vw,26px);gap:8px}
+      .auth-brand h1{font-size:clamp(22px,6vw,27px);margin:8px 0}
+      .auth-brand p:last-child{display:none}
+      .auth-content{padding:clamp(20px,5vw,28px);overflow:visible}
+      .auth-mode-link{margin:16px 0 20px}
+      .admin-row{grid-template-columns:1fr 1fr}
+      .admin-row button{grid-column:span 1}
+    }
+    @media(max-height:620px) and (min-width:761px){
+      .auth-brand{padding:20px;gap:10px}
+      .auth-content{padding:20px;justify-content:flex-start}
+      .auth-brand h1{font-size:25px;margin:8px 0}
+      .auth-note{margin-top:8px}
+      .auth-form{gap:8px}
+    }
   </style>
 </head>
 <body>
@@ -402,10 +419,11 @@
       <div class="auth-content">
         <div style="font-size:11px;font-weight:800;letter-spacing:1.4px;color:#39805b">ÁREA RESTRITA</div>
         <h2 style="font-size:25px;color:#1d3528;margin-top:7px">Acesse sua conta</h2>
-        <div class="auth-tabs">
-          <button id="tabLogin" class="active" type="button">Entrar</button>
-          <button id="tabSignup" type="button">Criar cadastro</button>
+        <div class="auth-tabs" aria-hidden="true">
+          <button id="tabLogin" class="active" type="button" tabindex="-1">Entrar</button>
+          <button id="tabSignup" type="button" tabindex="-1">Criar cadastro</button>
         </div>
+        <button id="authModeLink" class="auth-mode-link" type="button">Não tem cadastro? Criar usuário</button>
         <div id="authMessage" class="auth-message" hidden></div>
         <div id="requestProfilePanel" hidden>
           <h3 style="font-size:18px;color:#1d3528;margin:10px 0">Solicitar acesso ao VITAI</h3>
@@ -604,6 +622,7 @@
     const signup = tab === "signup";
     $("loginForm").hidden = signup; $("signupForm").hidden = !signup; $("requestProfilePanel").hidden = true;
     $("tabLogin").classList.toggle("active", !signup); $("tabSignup").classList.toggle("active", signup);
+    $("authModeLink").textContent = signup ? "Já tem cadastro? Entrar" : "Não tem cadastro? Criar usuário";
     hideMessage();
   };
   $("tabLogin").addEventListener("click", () => setTab("login"));
