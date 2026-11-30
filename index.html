@@ -649,7 +649,7 @@
 
   $("loginForm").addEventListener("submit", async (event) => {
     event.preventDefault(); hideMessage();
-    const button = $("loginForm").querySelector("button[type=submit"); button.disabled = true; button.textContent = "Validando...";
+    const button = $("loginForm").querySelector('button[type="submit"]'); button.disabled = true; button.textContent = "Validando...";
     const { data, error } = await client.auth.signInWithPassword({ email: $("loginEmail").value.trim(), password: $("loginPassword").value });
     button.disabled = false; button.textContent = "Entrar no sistema";
     if (error) { message("Não foi possível entrar. Confira e-mail e senha.", true); return; }
