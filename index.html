@@ -402,6 +402,15 @@
       .admin-row{grid-template-columns:1fr 1fr}
       .admin-row button{grid-column:span 1}
     }
+    .be-feedback{display:flex;align-items:center;gap:11px;margin-top:12px;padding:12px 14px;border:1px solid #bfdbfe;border-radius:12px;background:#eff6ff;color:#1e40af;font-size:14px;font-weight:700;line-height:1.45}
+    .be-feedback.success{background:#ecfdf5;border-color:#a7f3d0;color:#166534}
+    .be-feedback.error{background:#fff1f2;border-color:#fecdd3;color:#9f1239}
+    .be-spinner{width:18px;height:18px;flex:0 0 18px;border:2.5px solid #bfdbfe;border-top-color:#1d4ed8;border-radius:50%;animation:be-spin .75s linear infinite}
+    .be-feedback.success .be-spinner,.be-feedback.error .be-spinner{display:none}
+    @keyframes be-spin{to{transform:rotate(360deg)}}
+    .btn-copy-data{margin-top:10px;border:0;border-radius:10px;background:#18543b;color:#fff;padding:11px 17px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 2px 5px #0f172a1c}
+    .btn-copy-data:hover{background:#12432f}
+    .btn-copy-data:disabled{opacity:.65;cursor:wait}
     /* Tipografia responsiva e consistente */
     html { font-size: clamp(14px, 0.35vw + 13px, 17px); }
     body, button, input, select, textarea { font-family: "Manrope", "Segoe UI", Arial, sans-serif; }
@@ -520,6 +529,11 @@
           <input type="text" id="search-be" placeholder="Digite o número da BE" style="max-width: 220px;">
           <button type="button" class="btn-search" id="searchVitai">Buscar e preencher</button>
         </div>
+        <div id="beSearchFeedback" class="be-feedback" role="status" aria-live="polite" hidden>
+          <span class="be-spinner" aria-hidden="true"></span>
+          <span id="beSearchMessage"></span>
+        </div>
+        <button type="button" id="copyPatientData" class="btn-copy-data" hidden>Copiar os dados (JSON)</button>
       </div>
     </div>
 
@@ -807,22 +821,89 @@
     } catch (e) { alert(e.message); }
     finally { button.disabled = false; button.innerHTML = "🛡️ Salvar e validar acesso"; }
   });
+  let lastPatientExport = null;
+  function showBeFeedback(text, state = "loading") {
+    const box = $("beSearchFeedback");
+    box.hidden = false;
+    box.className = "be-feedback" + (state === "success" ? " success" : state === "error" ? " error" : "");
+    $("beSearchMessage").textContent = text;
+  }
   $("searchVitai").addEventListener("click", async () => {
     const be = $("search-be").value.trim();
-    if (!be) { alert("Informe o número da BE VITAI."); return; }
-    const button = $("searchVitai"); button.disabled = true; button.textContent = "Consultando...";
+    if (!be) { showBeFeedback("Informe o número da BE VITAI para iniciar a consulta.", "error"); return; }
+    const button = $("searchVitai");
+    button.disabled = true; button.textContent = "Consultando...";
+    $("copyPatientData").hidden = true;
+    lastPatientExport = null;
+    showBeFeedback("Conectando ao VITAI e localizando a BE informada...");
+    const progressMessages = [
+      "Consultando o cadastro do paciente...",
+      "Organizando os dados pessoais e de contato...",
+      "Finalizando a consulta..."
+    ];
+    let phase = 0;
+    const progressTimer = setInterval(() => {
+      phase = (phase + 1) % progressMessages.length;
+      $("beSearchMessage").textContent = progressMessages[phase];
+    }, 1800);
     try {
       const result = await invokeVitai("search", { be });
       const p = result.paciente || {};
       const put = (id, value) => { if (value !== undefined && value !== null && value !== "") $(id).value = value; };
       put("nome", p.nome); put("cpf", p.cpf); put("cns", p.cns); put("mae", p.mae);
       put("nascimento", p.nascimento);
-      const phone = (p.telefones || []).map(t => (t.ddd ? "(" + t.ddd + ") " : "") + t.numero).join(" / ");
+      const phone = (p.telefones || []).map(t => (t.ddd ? "(" + t.ddd + ") " : "") + (t.numero || "")).filter(Boolean).join(" / ");
       put("telefone", phone);
       put("cep", p.endereco?.cep); put("rua", p.endereco?.logradouro); put("numero", p.endereco?.numero);
-      alert("Paciente localizado no VITAI. Confira os dados preenchidos.");
-    } catch (e) { alert(e.message); }
-    finally { button.disabled = false; button.textContent = "Buscar e preencher"; }
+      const fields = [
+        ["BE VITAI", be], ["Nome completo", p.nome], ["CPF", p.cpf], ["CNS", p.cns],
+        ["Nome da mãe", p.mae], ["Data de nascimento", p.nascimento],
+        ["Sexo", p.sexo], ["Raça/Cor", p.racaCor], ["Prontuário VITAI/TIMED", p.prontuarioTimed],
+        ["Tipo de logradouro", p.endereco?.tipoLogradouro], ["Logradouro", p.endereco?.logradouro],
+        ["Número", p.endereco?.numero], ["Complemento", p.endereco?.complemento],
+        ["Bairro", p.endereco?.bairro], ["CEP", p.endereco?.cep], ["Município", p.endereco?.municipio],
+        ["Admissão", p.admissaoDate], ["Leito", p.leito]
+      ].filter(([, value]) => value !== undefined && value !== null && String(value).trim() !== "");
+      const exportData = {
+        url: "https://hiam.vitai.care",
+        titulo: "Consulta de paciente · VITAI / TIMED",
+        be_consultada: be,
+        paciente: {
+          nome: p.nome || "", cpf: p.cpf || "", cns: p.cns || "",
+          nome_mae: p.mae || "", nascimento: p.nascimento || "",
+          sexo: p.sexo || "", raca_cor: p.racaCor || "",
+          prontuario_vitai_timed: p.prontuarioTimed || ""
+        },
+        endereco: p.endereco || {},
+        telefones: p.telefones || [],
+        campos: fields.map(([campo, valor]) => ({ campo, valor: String(valor) })),
+        texto: fields.map(([campo, valor]) => campo + ": " + String(valor)).join("\\n"),
+        consultas: []
+      };
+      lastPatientExport = JSON.stringify(exportData, null, 2);
+      showBeFeedback("Paciente localizado! Os dados foram preenchidos. Você já pode copiar o resultado em JSON.", "success");
+      $("copyPatientData").hidden = false;
+    } catch (e) {
+      showBeFeedback(e.message || "Não foi possível concluir a consulta da BE.", "error");
+    } finally {
+      clearInterval(progressTimer);
+      button.disabled = false; button.textContent = "Buscar e preencher";
+    }
+  });
+  $("copyPatientData").addEventListener("click", async () => {
+    if (!lastPatientExport) return;
+    const button = $("copyPatientData");
+    try {
+      await navigator.clipboard.writeText(lastPatientExport);
+      button.textContent = "Dados copiados!";
+      setTimeout(() => { button.textContent = "Copiar os dados (JSON)"; }, 1800);
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = lastPatientExport; area.style.position = "fixed"; area.style.opacity = "0";
+      document.body.appendChild(area); area.select();
+      const copied = document.execCommand("copy"); area.remove();
+      showBeFeedback(copied ? "JSON copiado para a área de transferência." : "Não foi possível copiar automaticamente neste navegador.", copied ? "success" : "error");
+    }
   });
 
   async function loadAdminUsers() {
