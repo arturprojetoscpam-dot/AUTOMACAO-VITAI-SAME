@@ -563,7 +563,7 @@
       </div>
 
       <div class="modal-footer-note">
-        Seu acesso já está salvo. Informe usuário e senha somente se quiser substituir as credenciais atuais. O login é validado pelo Supabase, sem abrir o VITAI no computador.
+        As credenciais são individuais e ficam armazenadas criptografadas no Supabase. Configure uma vez; nas próximas aberturas, o sistema tentará conectar automaticamente ao VITAI.
       </div>
 
       <div class="modal-actions">
@@ -664,12 +664,12 @@
     const password = $("signupPassword").value;
     const { data, error } = await client.auth.signUp({ email, password, options: { data: { full_name, username } } });
     button.disabled = false; button.textContent = "Solicitar acesso";
-    if (error) { message(error.message.includes("vitai_app_users_username_lower_uidx") ? "Este nome de usuário já está em uso." : error.message, true); return; }
+    if (error) { const detail = error.message || ""; message(detail.includes("vitai_app_users_username_lower_uidx") || detail.includes("Database error saving new user") ? "Não foi possível concluir o cadastro. Confira se o nome de usuário já está em uso e tente outro." : detail, true); return; }
     if (data.session) {
       await handleSession(data.session);
     } else {
-      message("Cadastro iniciado. Se a confirmação de e-mail estiver habilitada, confirme sua caixa de entrada; depois, seu pedido seguirá para aprovação administrativa.");
       setTab("login");
+      message("Cadastro iniciado. Se a confirmação de e-mail estiver habilitada, confirme sua caixa de entrada; depois, seu pedido seguirá para aprovação administrativa.");
     }
   });
 
