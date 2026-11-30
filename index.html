@@ -360,24 +360,24 @@
     }
 
     #appContainer{display:none}
-    .auth-screen{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:clamp(10px,2.5vw,28px);background:linear-gradient(135deg,#e7f1ea,#f3f6f4 55%,#e6ece9);overflow:auto;overscroll-behavior:contain}
-    .auth-card{width:min( min(1040px,100%), calc(100vw - 2 * clamp(10px,2.5vw,28px)));max-height:calc(100vh - 2 * clamp(10px,2.5vw,28px));max-height:calc(100dvh - 2 * clamp(10px,2.5vw,28px));display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);background:#fff;border:1px solid #dbe5dd;border-radius:clamp(14px,2vw,24px);overflow:hidden;box-shadow:0 24px 70px rgba(19,60,43,.15)}
-    .auth-brand{background:#173f32;color:#fff;padding:clamp(22px,4vw,48px);display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:0;overflow:auto}
-    .auth-brand .eyebrow{font-size:clamp(9px,.8vw,11px);letter-spacing:2px;font-weight:800;color:#b9d7c5}
-    .auth-brand h1{font-size:clamp(24px,3vw,36px);line-height:1.12;font-weight:800;margin:clamp(10px,1.5vw,18px) 0}
-    .auth-brand p{color:#d8e7dc;line-height:1.6;font-size:clamp(12px,1vw,14px)}
-    .auth-content{padding:clamp(22px,4vw,48px);display:flex;flex-direction:column;justify-content:center;overflow-y:auto;min-width:0}
-    .auth-content h2{font-size:clamp(21px,2.2vw,28px)!important}
+    .auth-screen{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#edf3f8,#e7eef5);overflow:auto;overscroll-behavior:contain}
+    .auth-card{width:min(580px,100%);max-height:calc(100dvh - 48px);display:flex;flex-direction:column;background:#fff;border:1px solid #d5e0ea;border-radius:22px;overflow:auto;box-shadow:0 24px 70px rgba(21,58,91,.16)}
+    .auth-brand{background:linear-gradient(125deg,#164b78,#236b9c);color:#fff;padding:clamp(28px,5vw,44px);display:flex;flex-direction:column;justify-content:center;gap:0;min-height:0}
+    .auth-brand .eyebrow{font-size:clamp(12px,1.2vw,14px);letter-spacing:2px;font-weight:800;color:#d5eaff}
+    .auth-brand h1{font-size:clamp(32px,4vw,42px);line-height:1.08;font-weight:800;margin:16px 0}
+    .auth-brand p{color:#edf6ff;line-height:1.6;font-size:clamp(15px,1.5vw,17px);max-width:440px}
+    .auth-content{padding:clamp(28px,5vw,44px);display:flex;flex-direction:column;justify-content:center;overflow-y:auto;min-width:0}
+    .auth-content h2{font-size:clamp(27px,3vw,32px)!important;color:#1d3528;margin-top:8px}
     .auth-tabs{display:none}
-    .auth-mode-link{align-self:flex-start;border:0;background:transparent;padding:0;margin:18px 0 22px;color:#286b48;font-size:13px;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-    .auth-form{display:grid;gap:clamp(10px,1.3vh,14px)}
+    .auth-mode-link{align-self:center;border:0;background:transparent;padding:0;margin:22px 0 12px;color:#205d8a;font-size:15px;font-weight:800;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+    .auth-form{display:grid;gap:18px}
     [hidden]{display:none !important}
-    .auth-form label{font-size:12px;font-weight:700;color:#33443a}
-    .auth-form input{height:clamp(42px,5.5vh,48px);min-height:42px;border:1px solid #cbd5ce;border-radius:10px;padding:0 13px;width:100%;margin-top:6px;font-size:14px}
-    .auth-primary{height:clamp(44px,5.8vh,50px);min-height:44px;border:0;border-radius:11px;background:#18543b;color:#fff;font-weight:800;cursor:pointer;margin-top:6px}
+    .auth-form label{font-size:15px;font-weight:750;color:#33443a}
+    .auth-form input{height:54px;min-height:54px;border:1px solid #c3d0da;border-radius:11px;padding:0 15px;width:100%;margin-top:8px;font-size:16px}
+    .auth-primary{height:54px;min-height:54px;border:0;border-radius:11px;background:#18543b;color:#fff;font-size:16px;font-weight:800;cursor:pointer;margin-top:4px}
     .auth-primary:disabled{opacity:.6;cursor:wait}
-    .auth-note{font-size:12px;line-height:1.5;color:#64746a;margin-top:clamp(10px,1.8vh,18px)}
-    .auth-message{padding:12px 14px;border-radius:10px;background:#eff6f0;color:#24583b;font-size:13px;line-height:1.5;margin:12px 0}
+    .auth-note{font-size:14px;line-height:1.55;color:#64746a;margin-top:16px;text-align:center}
+    .auth-message{padding:14px 16px;border-radius:10px;background:#eff6f0;color:#24583b;font-size:14px;line-height:1.5;margin:12px 0}
     .auth-message.error{background:#fff1f0;color:#a12b25}
     .account-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #d8e2da;border-radius:14px;padding:12px 16px;margin-bottom:2px}
     .account-bar strong{color:#174a35}
@@ -414,12 +414,13 @@
   <section id="authScreen" class="auth-screen">
     <div class="auth-card">
       <div class="auth-brand">
-        <div><div class="eyebrow">CPAM · ASSISTÊNCIA ESPECIALIZADA</div><h1>Automação<br>VITAI / TIMED</h1><p>Acesso individual e seguro para consulta e preenchimento de dados do paciente.</p></div>
-        <p style="font-size:12px;color:#bdd3c4">Cada funcionário utiliza sua própria conta e suas próprias credenciais VITAI.</p>
+        <div class="eyebrow">CPAM · ASSISTÊNCIA ESPECIALIZADA</div>
+        <h1>Automação<br>VITAI / TIMED</h1>
+        <p>Acesso individual e seguro para consulta e preenchimento de dados do paciente.</p>
       </div>
       <div class="auth-content">
         <div style="font-size:11px;font-weight:800;letter-spacing:1.4px;color:#39805b">ÁREA RESTRITA</div>
-        <h2 style="font-size:25px;color:#1d3528;margin-top:7px">Acesse sua conta</h2>
+        <h2>Sistema</h2>
         <div class="auth-tabs" aria-hidden="true">
           <button id="tabLogin" class="active" type="button" tabindex="-1">Entrar</button>
           <button id="tabSignup" type="button" tabindex="-1">Criar cadastro</button>
@@ -649,6 +650,7 @@
     showPending(profile);
   });
   $("tabSignup").addEventListener("click", () => setTab("signup"));
+  $("authModeLink").addEventListener("click", () => setTab($("signupForm").hidden ? "signup" : "login"));
 
   async function getProfile(userId) {
     const { data, error } = await client.from("vitai_app_users")
