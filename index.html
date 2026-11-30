@@ -569,7 +569,7 @@
       </div>
       <div class="auth-content">
         <div style="font-size:11px;font-weight:800;letter-spacing:1.4px;color:#39805b">ÁREA RESTRITA</div>
-        <h2 id="authContentTitle">Sistema</h2>
+        <h2 id="authContentTitle">Automação VITAI</h2>
         <div class="auth-tabs" aria-hidden="true">
           <button id="tabLogin" class="active" type="button" tabindex="-1">Entrar</button>
           <button id="tabSignup" type="button" tabindex="-1">Criar cadastro</button>
@@ -821,7 +821,7 @@
     $("loginForm").hidden = signup; $("signupForm").hidden = !signup; $("requestProfilePanel").hidden = true;
     $("recoveryRequestForm").hidden = true; $("newPasswordForm").hidden = true;
     $("forgotPasswordLink").hidden = signup; $("authModeLink").hidden = false;
-    $("authContentTitle").textContent = "Sistema";
+    $("authContentTitle").textContent = "Automação VITAI";
     $("tabLogin").classList.toggle("active", !signup); $("tabSignup").classList.toggle("active", signup);
     $("authModeLink").textContent = signup ? "Já tem cadastro? Entrar" : "Não tem cadastro? Criar usuário";
     hideMessage();
@@ -871,7 +871,7 @@
       await client.auth.signOut();
       $("newPasswordForm").hidden = true; $("loginForm").hidden = false;
       $("forgotPasswordLink").hidden = false; $("authModeLink").hidden = false;
-      $("tabLogin").parentElement.hidden = false; $("authContentTitle").textContent = "Sistema";
+      $("tabLogin").parentElement.hidden = false; $("authContentTitle").textContent = "Automação VITAI";
       $("newPassword").value = ""; $("confirmNewPassword").value = "";
       isRecoveryRedirect = false;
       if (window.history?.replaceState) window.history.replaceState({}, document.title, window.location.pathname);
