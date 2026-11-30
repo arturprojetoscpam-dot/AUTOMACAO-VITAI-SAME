@@ -697,7 +697,7 @@
         <div class="label-container">
           <label for="prontuario">Prontuário VITAI</label>
         </div>
-        <input type="text" id="prontuario" placeholder="Gerado ao salvar" readonly>
+        <input type="text" id="prontuario" placeholder="Preenchido após consulta ao VITAI" readonly>
       </div>
 
       <div class="form-group col-6">
@@ -1059,6 +1059,7 @@
     button.disabled = true; button.textContent = "Consultando...";
     $("copyPatientData").hidden = true;
     lastPatientExport = null;
+    $("prontuario").value = "";
     showBeFeedback("Conectando ao VITAI e localizando a BE informada...");
     const progressMessages = [
       "Consultando o cadastro do paciente...",
@@ -1076,6 +1077,7 @@
       const put = (id, value) => { if (value !== undefined && value !== null && value !== "") $(id).value = value; };
       put("nome", p.nome); put("cpf", p.cpf); put("cns", p.cns); put("mae", p.mae);
       put("nascimento", p.nascimento);
+      put("prontuario", p.prontuarioTimed);
       const phone = (p.telefones || []).map(t => (t.ddd ? "(" + t.ddd + ") " : "") + (t.numero || "")).filter(Boolean).join(" / ");
       put("telefone", phone);
       put("cep", p.endereco?.cep); put("rua", p.endereco?.logradouro); put("numero", p.endereco?.numero);
