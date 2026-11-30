@@ -539,8 +539,11 @@
       .auth-mode-link{font-size:.86rem;margin:8px auto 3px}
       .auth-note{font-size:.78rem;line-height:1.4}
     }
+    @media(max-width:480px){
+      .auth-brand h1{font-size:clamp(1.05rem,5.7vw,1.8rem);white-space:nowrap;letter-spacing:-.055em}
+    }
     @media(max-width:360px){
-      .auth-brand h1{font-size:1.22rem;letter-spacing:-.055em}
+      .auth-brand h1{font-size:clamp(1rem,5.4vw,1.22rem);letter-spacing:-.06em;white-space:nowrap}
       .auth-brand .eyebrow{font-size:.64rem;letter-spacing:.8px}
       .auth-content{padding:16px 14px}
       .auth-note{font-size:.74rem}
@@ -564,7 +567,7 @@
     <div class="auth-card">
       <div class="auth-brand">
         <div class="eyebrow">CPAM · ASSISTÊNCIA ESPECIALIZADA</div>
-        <h1>Automação<br>VITAI / TIMED</h1>
+        <h1>Automação VITAI / TIMED</h1>
         <p>Acesso individual e seguro para consulta e preenchimento de dados do paciente.</p>
       </div>
       <div class="auth-content">
