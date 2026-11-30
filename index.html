@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Automação VITAI · CPAM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -25,7 +28,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Manrope", "Segoe UI", Arial, sans-serif;
     }
 
     body {
@@ -398,6 +401,26 @@
       .auth-mode-link{margin:16px 0 20px}
       .admin-row{grid-template-columns:1fr 1fr}
       .admin-row button{grid-column:span 1}
+    }
+    /* Tipografia responsiva e consistente */
+    html { font-size: clamp(14px, 0.35vw + 13px, 17px); }
+    body, button, input, select, textarea { font-family: "Manrope", "Segoe UI", Arial, sans-serif; }
+    .auth-brand .eyebrow { font-size: clamp(.78rem, 1.1vw, .9rem); }
+    .auth-brand h1 { font-size: clamp(2rem, 4.2vw, 2.8rem); letter-spacing: -.045em; }
+    .auth-brand p { font-size: clamp(.96rem, 1.35vw, 1.08rem); }
+    .auth-content h2 { font-size: clamp(1.65rem, 3vw, 2rem) !important; letter-spacing: -.035em; }
+    .auth-content label { font-size: clamp(.9rem, 1vw, 1rem); }
+    .auth-form input { font-size: clamp(1rem, 1.15vw, 1.08rem); }
+    .auth-primary { font-size: clamp(1rem, 1.15vw, 1.08rem); letter-spacing: .005em; }
+    .auth-mode-link { font-size: clamp(.9rem, 1vw, 1rem); }
+    .auth-note, .auth-message { font-size: clamp(.84rem, .95vw, .93rem); }
+    .container label { font-size: clamp(.9rem, .9vw, 1rem); }
+    .container input { font-size: clamp(.98rem, 1vw, 1.08rem); }
+    button, .action-btn-outline, .brand-btn { letter-spacing: .005em; }
+    @media (max-width: 760px) {
+      html { font-size: clamp(14px, 3.7vw, 16px); }
+      .auth-brand h1 { font-size: clamp(1.8rem, 7vw, 2.25rem); }
+      .auth-content h2 { font-size: clamp(1.55rem, 6vw, 1.85rem) !important; }
     }
     @media(max-height:620px) and (min-width:761px){
       .auth-brand{padding:20px;gap:10px}
