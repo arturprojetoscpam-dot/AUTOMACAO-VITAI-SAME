@@ -407,6 +407,15 @@
           <button id="tabSignup" type="button">Criar cadastro</button>
         </div>
         <div id="authMessage" class="auth-message" hidden></div>
+        <div id="requestProfilePanel" hidden>
+          <h3 style="font-size:18px;color:#1d3528;margin:10px 0">Solicitar acesso ao VITAI</h3>
+          <p style="font-size:13px;color:#64746a;line-height:1.5;margin-bottom:14px">Este e-mail já possui uma conta de acesso institucional. Entre com a mesma senha e complete seu cadastro para solicitar a liberação deste aplicativo.</p>
+          <label style="display:block;font-size:12px;font-weight:700;color:#33443a;margin-bottom:12px">E-mail da conta<input id="requestEmail" type="email" disabled style="height:44px;border:1px solid #cbd5ce;border-radius:10px;padding:0 13px;width:100%;margin-top:6px;background:#f1f5f2"></label>
+          <label style="display:block;font-size:12px;font-weight:700;color:#33443a;margin-bottom:12px">Nome completo<input id="requestName" type="text" maxlength="120" required placeholder="Seu nome" style="height:44px;border:1px solid #cbd5ce;border-radius:10px;padding:0 13px;width:100%;margin-top:6px"></label>
+          <label style="display:block;font-size:12px;font-weight:700;color:#33443a;margin-bottom:12px">Nome de usuário<input id="requestUsername" type="text" minlength="3" maxlength="40" pattern="[A-Za-z0-9._-]+" required placeholder="usuario.sobrenome" style="height:44px;border:1px solid #cbd5ce;border-radius:10px;padding:0 13px;width:100%;margin-top:6px"></label>
+          <button id="requestAccessButton" class="auth-primary" type="button" style="width:100%">Enviar solicitação de acesso</button>
+          <button id="backToLogin" type="button" style="width:100%;border:0;background:transparent;color:#37664a;font-weight:700;padding:12px;cursor:pointer">Voltar ao login</button>
+        </div>
         <form id="loginForm" class="auth-form">
           <label>E-mail<input id="loginEmail" type="email" autocomplete="username" required placeholder="seu.email@cpam.pb.gov.br"></label>
           <label>Senha<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Sua senha de acesso"></label>
@@ -593,11 +602,32 @@
   const hideMessage = () => { $("authMessage").hidden = true; };
   const setTab = (tab) => {
     const signup = tab === "signup";
-    $("loginForm").hidden = signup; $("signupForm").hidden = !signup;
+    $("loginForm").hidden = signup; $("signupForm").hidden = !signup; $("requestProfilePanel").hidden = true;
     $("tabLogin").classList.toggle("active", !signup); $("tabSignup").classList.toggle("active", signup);
     hideMessage();
   };
   $("tabLogin").addEventListener("click", () => setTab("login"));
+  $("backToLogin").addEventListener("click", () => { $("requestProfilePanel").hidden = true; $("tabLogin").parentElement.hidden = false; setTab("login"); });
+  $("requestAccessButton").addEventListener("click", async () => {
+    const full_name = $("requestName").value.trim();
+    const username = $("requestUsername").value.trim().toLowerCase();
+    if (full_name.length < 2 || !/^[a-z0-9._-]{3,40}$/i.test(username)) {
+      message("Informe seu nome completo e um nome de usuário válido (3 a 40 caracteres).", true); return;
+    }
+    const { data: { user } } = await client.auth.getUser();
+    if (!user) { message("Sua sessão expirou. Entre novamente.", true); return; }
+    const button = $("requestAccessButton"); button.disabled = true; button.textContent = "Enviando solicitação...";
+    const { error } = await client.from("vitai_app_users").insert({
+      user_id: user.id, email: user.email, full_name, username, status: "pending", is_admin: false
+    });
+    button.disabled = false; button.textContent = "Enviar solicitação de acesso";
+    if (error) {
+      message(error.message.includes("vitai_app_users_username_lower_uidx") ? "Este nome de usuário já está em uso. Escolha outro." : "Não foi possível enviar a solicitação. Confira o nome de usuário e tente novamente.", true);
+      return;
+    }
+    const profile = await getProfile(user.id);
+    showPending(profile);
+  });
   $("tabSignup").addEventListener("click", () => setTab("signup"));
 
   async function getProfile(userId) {
@@ -610,6 +640,7 @@
   function showPending(profile) {
     $("appContainer").style.display = "none";
     $("adminPanel").style.display = "none";
+    $("requestProfilePanel").hidden = true;
     $("authScreen").style.display = "flex";
     $("loginForm").hidden = true; $("signupForm").hidden = true;
     $("tabLogin").parentElement.hidden = true;
@@ -637,11 +668,23 @@
       $("authScreen").style.display = "flex"; $("appContainer").style.display = "none";
       $("adminPanel").style.display = "none";
       $("tabLogin").parentElement.hidden = false;
+      $("requestProfilePanel").hidden = true;
+      $("loginForm").hidden = false; $("signupForm").hidden = true;
       return;
     }
     try {
       const profile = await getProfile(session.user.id);
-      if (!profile) { await client.auth.signOut(); message("Não foi possível localizar seu cadastro. Entre em contato com o administrador.", true); return; }
+      if (!profile) {
+        $("authScreen").style.display = "flex"; $("appContainer").style.display = "none";
+        $("tabLogin").parentElement.hidden = true;
+        $("loginForm").hidden = true; $("signupForm").hidden = true;
+        $("requestProfilePanel").hidden = false;
+        $("requestEmail").value = session.user.email || "";
+        $("requestName").value = session.user.user_metadata?.full_name || "";
+        $("requestUsername").value = session.user.user_metadata?.username || "";
+        $("authMessage").hidden = true;
+        return;
+      }
       if (profile.status !== "active") { showPending(profile); return; }
       await openApp(session.user, profile);
     } catch (e) { message("Erro ao validar seu acesso: " + (e.message || "tente novamente."), true); }
@@ -667,6 +710,9 @@
     if (error) { const detail = error.message || ""; message(detail.includes("vitai_app_users_username_lower_uidx") || detail.includes("Database error saving new user") ? "Não foi possível concluir o cadastro. Confira se o nome de usuário já está em uso e tente outro." : detail, true); return; }
     if (data.session) {
       await handleSession(data.session);
+    } else if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      setTab("login");
+      message("Este e-mail já possui uma conta institucional. Entre com sua senha atual; em seguida, você poderá solicitar acesso a este aplicativo.");
     } else {
       setTab("login");
       message("Cadastro iniciado. Se a confirmação de e-mail estiver habilitada, confirme sua caixa de entrada; depois, seu pedido seguirá para aprovação administrativa.");
