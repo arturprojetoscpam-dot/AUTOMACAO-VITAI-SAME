@@ -671,7 +671,7 @@
 
       <div class="status-indicator">
         <span class="status-dot" id="vitaiDot"></span>
-        <span id="vitaiStatus">VERIFICANDO CONEXÃO...</span>
+        <span id="vitaiStatus">VERIFICAÇÃO NÃO SOLICITADA</span>
       </div>
 
       <button type="button" class="btn-verify" id="verifyVitai">Verificar conexão</button>
@@ -937,7 +937,6 @@
     $("accountName").textContent = profile.full_name || user.email;
     $("accountEmail").textContent = user.email;
     $("adminButton").hidden = !profile.is_admin;
-    await checkVitaiStatus();
   }
   async function handleSession(session) {
     if (isRecoveryRedirect) { showNewPasswordForm(); return; }
@@ -1034,7 +1033,6 @@
       await invokeVitai("configure", { usuario, senha });
       $("vitai-user").value = ""; $("vitai-pass").value = "";
       $("modal-toggle").checked = false;
-      await checkVitaiStatus();
       alert("Acesso VITAI validado e salvo com criptografia.");
     } catch (e) { alert(e.message); }
     finally { button.disabled = false; button.innerHTML = "🛡️ Salvar e validar acesso"; }
