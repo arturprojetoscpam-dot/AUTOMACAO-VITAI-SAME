@@ -802,6 +802,41 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
   const $ = (id) => document.getElementById(id);
+  const SESSION_CONTROL_KEY = "vitai_session_control_v1";
+  const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
+  const MAX_SESSION_MS = 8 * 60 * 60 * 1000;
+  let sessionTimer = null, lastActivityWrite = 0;
+  function readSessionControl() { try { return JSON.parse(sessionStorage.getItem(SESSION_CONTROL_KEY) || "null"); } catch (_) { return null; } }
+  function writeSessionControl(value) { try { sessionStorage.setItem(SESSION_CONTROL_KEY, JSON.stringify(value)); } catch (_) {} }
+  function clearSessionControl() { if (sessionTimer) clearTimeout(sessionTimer); sessionTimer = null; try { sessionStorage.removeItem(SESSION_CONTROL_KEY); } catch (_) {} }
+  function sessionExpired(value) { const now = Date.now(); return !value || !Number.isFinite(value.startedAt) || !Number.isFinite(value.lastActivityAt) || now - value.startedAt >= MAX_SESSION_MS || now - value.lastActivityAt >= IDLE_TIMEOUT_MS; }
+  function scheduleSessionExpiry() {
+    if (sessionTimer) clearTimeout(sessionTimer);
+    const value = readSessionControl(); if (!value) return;
+    const deadline = Math.min(value.startedAt + MAX_SESSION_MS, value.lastActivityAt + IDLE_TIMEOUT_MS);
+    sessionTimer = setTimeout(() => { if (sessionExpired(readSessionControl())) void expireSession(); else scheduleSessionExpiry(); }, Math.max(1000, deadline - Date.now() + 50));
+  }
+  function startSessionControl(userId, fresh = false) {
+    const now = Date.now(); let value = readSessionControl();
+    if (fresh) value = { userId, startedAt: now, lastActivityAt: now };
+    else if (!value || value.userId !== userId) return false;
+    if (sessionExpired(value)) { writeSessionControl(value); void expireSession(); return false; }
+    writeSessionControl(value); scheduleSessionExpiry(); return true;
+  }
+  async function expireSession() {
+    clearSessionControl();
+    try { await client.auth.signOut({ scope: "local" }); } catch (_) {}
+    $("appContainer").style.display = "none"; $("authScreen").style.display = "flex";
+    message("Sua sessão expirou por inatividade ou pelo limite de duração. Entre novamente.", true);
+  }
+  function registerActivity() {
+    const value = readSessionControl(); if (!value) return;
+    const now = Date.now();
+    if (sessionExpired(value)) { void expireSession(); return; }
+    if (now - lastActivityWrite < 15000) return;
+    lastActivityWrite = now; value.lastActivityAt = now; writeSessionControl(value); scheduleSessionExpiry();
+  }
+  ["pointerdown", "keydown", "touchstart", "scroll"].forEach(name => document.addEventListener(name, registerActivity, { passive: true }));
   let currentUser = null, currentProfile = null;
   let isRecoveryRedirect = new URLSearchParams(window.location.search).get("redefinir-senha") === "1";
   function showNewPasswordForm() {
@@ -941,11 +976,18 @@
   async function handleSession(session) {
     if (isRecoveryRedirect) { showNewPasswordForm(); return; }
     if (!session?.user) {
+      clearSessionControl();
       $("authScreen").style.display = "flex"; $("appContainer").style.display = "none";
       $("adminPanel").style.display = "none";
       $("tabLogin").parentElement.hidden = false;
       $("requestProfilePanel").hidden = true;
       $("loginForm").hidden = false; $("signupForm").hidden = true;
+      return;
+    }
+    if (!startSessionControl(session.user.id, false)) {
+      await client.auth.signOut({ scope: "local" });
+      $("appContainer").style.display = "none"; $("authScreen").style.display = "flex";
+      message("Sua sessão foi encerrada ao fechar o navegador ou expirou. Entre novamente.", true);
       return;
     }
     try {
@@ -972,6 +1014,7 @@
     const { data, error } = await client.auth.signInWithPassword({ email: $("loginEmail").value.trim(), password: $("loginPassword").value });
     button.disabled = false; button.textContent = "Entrar no sistema";
     if (error) { message("Não foi possível entrar. Confira e-mail e senha.", true); return; }
+    if (data.user) startSessionControl(data.user.id, true);
     await handleSession(data.session);
   });
   $("signupForm").addEventListener("submit", async (event) => {
@@ -985,6 +1028,7 @@
     button.disabled = false; button.textContent = "Solicitar acesso";
     if (error) { const detail = error.message || ""; message(detail.includes("vitai_app_users_username_lower_uidx") || detail.includes("Database error saving new user") ? "Não foi possível concluir o cadastro. Confira se o nome de usuário já está em uso e tente outro." : detail, true); return; }
     if (data.session) {
+      if (data.user) startSessionControl(data.user.id, true);
       await handleSession(data.session);
     } else if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
       setTab("login");
@@ -1155,8 +1199,9 @@
   $("closeAdmin").addEventListener("click", () => $("adminPanel").style.display = "none");
   $("logoutButton").addEventListener("click", async () => { await client.auth.signOut(); location.reload(); });
   client.auth.onAuthStateChange((_event, session) => {
+    if (_event === "SIGNED_IN" && session?.user?.id) startSessionControl(session.user.id, true);
     if (_event === "PASSWORD_RECOVERY") { showNewPasswordForm(); return; }
-    if (_event === "SIGNED_OUT") { $("appContainer").style.display = "none"; $("authScreen").style.display = "flex"; }
+    if (_event === "SIGNED_OUT") { clearSessionControl(); $("appContainer").style.display = "none"; $("authScreen").style.display = "flex"; }
   });
   if (isRecoveryRedirect) showNewPasswordForm();
   client.auth.getSession().then(({ data }) => { if (!isRecoveryRedirect) handleSession(data.session); });
